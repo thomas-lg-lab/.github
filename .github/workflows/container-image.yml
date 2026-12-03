@@ -13,7 +13,7 @@
 #
 # With `lab-update`, a new :edge is followed at once by a Renovate run on the deployment repository (gitops-lab),
 # which bumps the image digest there and merges it: the lab runs main within minutes. The caller then passes the
-# deploy App's two secrets (`secrets: inherit`, or the two by name).
+# deploy App's two secrets by name (the only ones it declares).
 name: Container image
 
 on:
