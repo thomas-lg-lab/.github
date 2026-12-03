@@ -3,8 +3,9 @@
 # the organisation's release App (`thomas-lg-lab-release`, Contents write only): the only actor the "Release tags"
 # ruleset lets create such a tag, and a tag it pushes starts the repository's workflows (a GITHUB_TOKEN tag would
 # not), so `ci.yml` builds the release image on its own `push: tags` trigger.
-# Called by the release-drafter.yml workflow of every repository that ships releases with `secrets: inherit` (the
-# organisation secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY).
+# Called by the release-drafter.yml workflow of every repository that ships releases. It reads two secrets, the
+# organisation secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY, used by the publish job only: the caller
+# passes these two by name (`secrets: inherit` still works, but hands over every secret of the repository).
 name: Release Drafter
 
 on:
@@ -18,6 +19,13 @@ on:
         description: With publish, log what would be published and change nothing.
         type: boolean
         default: false
+    secrets:
+      RELEASE_APP_CLIENT_ID:
+        description: Client ID of the release App (Contents write). Only read when publishing.
+        required: false
+      RELEASE_APP_PRIVATE_KEY:
+        description: Private key of the release App. Only read when publishing.
+        required: false
 
 permissions: {}
 
@@ -47,6 +55,16 @@ jobs:
         run: |
           echo "::error::A release is published from main, not from $GITHUB_REF_NAME."
           exit 1
+      # Optional at the call (a draft needs neither), so a publish checks they arrived.
+      - name: The release App's secrets are passed
+        env:
+          CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::Publishing needs the secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY from the caller."
+            exit 1
+          fi
       # The release App's token, scoped to this repository and to Contents write: it publishes the release and
       # creates the tag (the ruleset's bypass actor), and that tag starts ci.yml.
       - id: app-token
