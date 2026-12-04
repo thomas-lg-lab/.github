@@ -74,8 +74,10 @@ jobs:
           advanced-security: ${{ inputs.code-scanning }}
           annotations: ${{ !inputs.code-scanning }}
       # Errors become annotations through actionlint's official problem matcher (its repository's
-      # .github/actionlint-matcher.json at v1.7.12, embedded: the checkout is the caller's). The one ignore:
-      # `$/` is GitHub's recommended same-repository syntax, which actionlint 1.7.12 does not parse yet.
+      # .github/actionlint-matcher.json at v1.7.12, embedded: the checkout is the caller's). Two ignores, each
+      # for what actionlint 1.7.12 does not know yet: `$/`, GitHub's recommended same-repository syntax, and
+      # the `ubuntu-26.04` and `ubuntu-26.04-arm` runner labels, which GitHub runs (only these two, so a typo in
+      # any other label still fails). Drop each once the pinned actionlint knows it.
       - name: actionlint
         run: |
           cat > "$RUNNER_TEMP/actionlint-matcher.json" <<'EOF'
@@ -84,4 +86,5 @@ jobs:
           echo "::add-matcher::$RUNNER_TEMP/actionlint-matcher.json"
           docker run --rm -v "$PWD:/repo" -w /repo \
             rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
-            -no-color -ignore 'reusable workflow call "\$/'
+            -no-color -ignore 'reusable workflow call "\$/' \
+            -ignore 'label "ubuntu-26\.04(-arm)?" is unknown'
