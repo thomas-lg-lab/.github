@@ -147,7 +147,7 @@ jobs:
           DATABASE_PATH: ${{ inputs.contract-database-path }}
           # PostgreSQL 18 with pgvector, as the lab's database image has it.
           # renovate: datasource=docker depName=pgvector/pgvector
-          POSTGRES_IMAGE: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+          POSTGRES_IMAGE: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
         run: bash .shared-workflows/scripts/contract-test.sh
       - name: Vulnerability report (Trivy)
         if: steps.detect.outputs.dockerfile == 'true'
