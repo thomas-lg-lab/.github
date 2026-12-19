@@ -14,6 +14,11 @@
 # With `lab-update`, a new :edge is followed at once by a Renovate run on the deployment repository (gitops-lab),
 # which bumps the image digest there and merges it: the lab runs main within minutes. The caller then passes the
 # deploy App's two secrets by name (the only ones it declares).
+#
+# With `environment: publish`, the publish and lab-update jobs run in the repository's `publish` environment: its
+# deployment rules allow main and v* tags only, and it holds the deploy secrets, which the caller still passes by
+# name (an environment secret reaches a reusable workflow only that way). A workflow edited on another branch then
+# never sees them. The GITHUB_TOKEN's packages write is not confined by it: the caller's job grants that.
 name: Container image
 
 on:
@@ -66,6 +71,12 @@ on:
           the secrets DEPLOY_APP_CLIENT_ID and DEPLOY_APP_PRIVATE_KEY.
         type: boolean
         default: false
+      environment:
+        description: >-
+          GitHub environment of the publish and lab-update jobs, never of a pull request job: `publish`, restricted to
+          main and v* tags and holding the deploy secrets. Empty: no environment.
+        type: string
+        default: ""
     secrets:
       DEPLOY_APP_CLIENT_ID:
         description: Client ID of the deploy App (Actions write on renovate-config only). Only with lab-update.
@@ -210,6 +221,7 @@ jobs:
     needs: build
     if: ${{ needs.build.outputs.dockerfile == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     permissions:
       contents: read
       packages: write
@@ -270,6 +282,7 @@ jobs:
     needs: publish
     if: ${{ inputs.lab-update && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     permissions: {}
     steps:
       - id: app-token

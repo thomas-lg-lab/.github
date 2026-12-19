@@ -6,6 +6,8 @@
 # Called by the release-drafter.yml workflow of every repository that ships releases. It reads two secrets, the
 # organisation secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY, used by the publish job only: the caller
 # passes these two by name (`secrets: inherit` still works, but hands over every secret of the repository).
+# With `environment: publish`, the publish job runs in the repository's `publish` environment, restricted to main and
+# v* tags and holding those two secrets: a workflow edited on another branch then never sees them.
 name: Release Drafter
 
 on:
@@ -19,6 +21,12 @@ on:
         description: With publish, log what would be published and change nothing.
         type: boolean
         default: false
+      environment:
+        description: >-
+          GitHub environment of the publish job: `publish`, restricted to main and v* tags and holding the release
+          App's secrets. Empty: no environment.
+        type: string
+        default: ""
     secrets:
       RELEASE_APP_CLIENT_ID:
         description: Client ID of the release App (Contents write). Only read when publishing.
@@ -46,6 +54,7 @@ jobs:
   publish:
     if: ${{ inputs.publish }}
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     permissions:
       contents: read
       pull-requests: read
