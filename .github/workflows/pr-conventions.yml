@@ -48,7 +48,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: release-drafter/release-drafter/autolabeler@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0
+      - uses: release-drafter/release-drafter/autolabeler@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
 
   # The caller's .github/workflows/, checked out here (the github context is the caller's).
   # zizmor in its documented Advanced Security mode: findings go to the Security tab as SARIF (the job does not
